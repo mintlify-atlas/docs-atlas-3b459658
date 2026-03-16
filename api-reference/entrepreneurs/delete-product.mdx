@@ -1,0 +1,81 @@
+---
+title: 'Delete product'
+description: 'Permanently deletes a product by ID. Only the product owner can perform this action.'
+---
+
+<Warning>This action is irreversible. The product will be permanently removed.</Warning>
+
+<Info>Requires a valid JWT token and the `emprendedor` role. Only the entrepreneur who owns the product can delete it.</Info>
+
+## Endpoint
+
+```
+DELETE /entrepreneurs/:id
+```
+
+## Request headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication. Format: `Bearer <token>`
+</ParamField>
+
+## Path parameters
+
+<ParamField path="id" type="number" required>
+  The ID of the product to delete.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Confirmation message indicating the product was deleted.
+</ResponseField>
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request DELETE \
+  --url https://api.example.com/entrepreneurs/10 \
+  --header 'Authorization: Bearer <token>'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Producto eliminado exitosamente."
+}
+```
+
+```json 401
+{
+  "message": "Token no proporcionado o inválido."
+}
+```
+
+```json 403
+{
+  "message": "No tienes permiso para eliminar este producto."
+}
+```
+
+```json 404
+{
+  "message": "Producto no encontrado."
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid JWT token. |
+| `403`  | Authenticated user does not own this product or does not have the `emprendedor` role. |
+| `404`  | No product found with the given ID. |
+| `500`  | Internal server error. |

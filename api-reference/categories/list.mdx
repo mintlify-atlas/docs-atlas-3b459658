@@ -1,0 +1,66 @@
+---
+title: 'List categories'
+description: 'Retrieve all product categories available in the platform.'
+---
+
+Returns an array of all product categories. Use the returned `id` values to filter products by category via the [List products](/api-reference/products/list) endpoint.
+
+<Note>This endpoint is public and does not require authentication.</Note>
+
+## Parameters
+
+This endpoint accepts no query or path parameters.
+
+## Response
+
+<ResponseField name="[]" type="object[]">
+  Array of all category objects.
+  <Expandable title="Category object properties" defaultOpen={true}>
+    <ResponseField name="id" type="integer" required>
+      Unique category identifier.
+    </ResponseField>
+    <ResponseField name="nombre" type="string" required>
+      Category name.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Error codes
+
+| Status | Description |
+| ------ | ----------- |
+| `500`  | Internal server error. |
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url "https://api.example.com/api/categories"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[
+  {
+    "id": 1,
+    "nombre": "Alimentos y Bebidas"
+  },
+  {
+    "id": 2,
+    "nombre": "Artesanías"
+  },
+  {
+    "id": 3,
+    "nombre": "Café y Té"
+  },
+  {
+    "id": 4,
+    "nombre": "Textiles"
+  }
+]
+```
+
+</ResponseExample>

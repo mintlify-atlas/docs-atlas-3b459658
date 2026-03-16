@@ -1,0 +1,142 @@
+---
+title: 'Update product'
+description: 'Updates an existing product by ID. Only the product owner can perform this action.'
+---
+
+<Info>Requires a valid JWT token and the `emprendedor` role. Only the entrepreneur who owns the product can update it.</Info>
+
+## Endpoint
+
+```
+PUT /entrepreneurs/:id
+```
+
+## Request headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication. Format: `Bearer <token>`
+</ParamField>
+
+<ParamField header="Content-Type" type="string" required>
+  Must be `multipart/form-data` when uploading an image.
+</ParamField>
+
+## Path parameters
+
+<ParamField path="id" type="number" required>
+  The ID of the product to update.
+</ParamField>
+
+## Request body
+
+<Warning>This endpoint uses `multipart/form-data`. All body fields are optional — only include the fields you want to update.</Warning>
+
+<ParamField body="nombre" type="string">
+  Updated product name.
+</ParamField>
+
+<ParamField body="descripcion" type="string">
+  Updated product description.
+</ParamField>
+
+<ParamField body="precio" type="number">
+  Updated product price.
+</ParamField>
+
+<ParamField body="categoria_id" type="number">
+  Updated category ID for the product.
+</ParamField>
+
+<ParamField body="image" type="file">
+  New product image file. Replaces the existing image if provided.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Confirmation message indicating the product was updated.
+</ResponseField>
+
+<ResponseField name="product" type="object">
+  The updated product data.
+  <Expandable title="properties">
+    <ResponseField name="id" type="number">
+      Product identifier.
+    </ResponseField>
+    <ResponseField name="nombre" type="string">
+      Product name.
+    </ResponseField>
+    <ResponseField name="descripcion" type="string">
+      Product description.
+    </ResponseField>
+    <ResponseField name="precio" type="number">
+      Product price.
+    </ResponseField>
+    <ResponseField name="categoria_id" type="number">
+      Category ID.
+    </ResponseField>
+    <ResponseField name="image_url" type="string">
+      URL of the product image.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request PUT \
+  --url https://api.example.com/entrepreneurs/10 \
+  --header 'Authorization: Bearer <token>' \
+  --form 'nombre=Artesanía de barro v2' \
+  --form 'precio=55.00' \
+  --form 'image=@/path/to/product.jpg'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Producto actualizado exitosamente.",
+  "product": {
+    "id": 10,
+    "nombre": "Artesanía de barro v2",
+    "descripcion": "Pieza artesanal hecha a mano.",
+    "precio": 55.00,
+    "categoria_id": 3,
+    "image_url": "https://storage.example.com/products/barro_v2.jpg"
+  }
+}
+```
+
+```json 401
+{
+  "message": "Token no proporcionado o inválido."
+}
+```
+
+```json 403
+{
+  "message": "No tienes permiso para editar este producto."
+}
+```
+
+```json 404
+{
+  "message": "Producto no encontrado."
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid JWT token. |
+| `403`  | Authenticated user does not own this product or does not have the `emprendedor` role. |
+| `404`  | No product found with the given ID. |
+| `500`  | Internal server error. |

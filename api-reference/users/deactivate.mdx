@@ -1,0 +1,65 @@
+---
+title: 'Deactivate account'
+description: "Deactivates the authenticated user's own account by setting it to inactive."
+---
+
+<Warning>This action sets your account to inactive (`active: false`). You will no longer be able to log in until the account is reactivated by an administrator.</Warning>
+
+<Info>Requires a valid JWT token. Any logged-in user can deactivate their own account.</Info>
+
+## Endpoint
+
+```
+PUT /users/darse-de-baja
+```
+
+## Request headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication. Format: `Bearer <token>`
+</ParamField>
+
+## Request body
+
+This endpoint does not require a request body.
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Confirmation message indicating the account was deactivated.
+</ResponseField>
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request PUT \
+  --url https://api.example.com/users/darse-de-baja \
+  --header 'Authorization: Bearer <token>'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Cuenta desactivada exitosamente."
+}
+```
+
+```json 401
+{
+  "message": "Token no proporcionado o inválido."
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid JWT token. |
+| `500`  | Internal server error. |

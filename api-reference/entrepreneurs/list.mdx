@@ -1,0 +1,72 @@
+---
+title: 'List entrepreneurs'
+description: 'Returns a list of all active entrepreneurs with their basic profile information.'
+---
+
+<Note>This is a public endpoint. No authentication is required.</Note>
+
+## Endpoint
+
+```
+GET /entrepreneurs
+```
+
+## Response fields
+
+<ResponseField name="entrepreneurs" type="object[]">
+  Array of active entrepreneur profiles.
+  <Expandable title="properties">
+    <ResponseField name="id" type="number" required>
+      Unique identifier for the entrepreneur.
+    </ResponseField>
+    <ResponseField name="nombre" type="string" required>
+      Full name of the entrepreneur.
+    </ResponseField>
+    <ResponseField name="email" type="string" required>
+      Email address of the entrepreneur.
+    </ResponseField>
+    <ResponseField name="avatar_url" type="string">
+      URL pointing to the entrepreneur's profile avatar image.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url https://api.example.com/entrepreneurs
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "entrepreneurs": [
+    {
+      "id": 1,
+      "nombre": "María López",
+      "email": "maria@example.com",
+      "avatar_url": "https://storage.example.com/avatars/maria.jpg"
+    },
+    {
+      "id": 2,
+      "nombre": "Carlos Ruiz",
+      "email": "carlos@example.com",
+      "avatar_url": null
+    }
+  ]
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `500`  | Internal server error. |

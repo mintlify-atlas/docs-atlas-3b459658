@@ -1,0 +1,79 @@
+---
+title: 'Delete review'
+description: 'Delete a review. Only the review author can delete their own review.'
+---
+
+Permanently deletes the specified review. The authenticated user must be the original author of the review; attempts to delete another user's review are rejected with `403 Forbidden`.
+
+<Warning>
+  This action is irreversible. Once a review is deleted it cannot be recovered.
+</Warning>
+
+<Note>
+  This endpoint requires authentication. Include a valid JWT in the `Authorization` header.
+</Note>
+
+## Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token. Format: `Bearer <jwt_token>`
+</ParamField>
+
+## Path parameters
+
+<ParamField path="id" type="integer" required>
+  ID of the review to delete.
+</ParamField>
+
+## Response
+
+<ResponseField name="message" type="string" required>
+  Confirmation message indicating the review was deleted successfully.
+</ResponseField>
+
+## Error codes
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Missing or invalid JWT token. |
+| `403`  | The authenticated user is not the author of this review. |
+| `404`  | Review not found. |
+| `500`  | Internal server error. |
+
+<RequestExample>
+
+```bash cURL
+curl --request DELETE \
+  --url "https://api.example.com/api/reviews/3" \
+  --header "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Review deleted successfully."
+}
+```
+
+```json 401
+{
+  "message": "No token provided."
+}
+```
+
+```json 403
+{
+  "message": "You are not authorized to delete this review."
+}
+```
+
+```json 404
+{
+  "message": "Review not found."
+}
+```
+
+</ResponseExample>

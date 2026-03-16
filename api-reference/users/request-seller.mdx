@@ -1,0 +1,75 @@
+---
+title: 'Request seller role'
+description: "Upgrades the authenticated user's role from `usuario` to `emprendedor`."
+---
+
+<Info>Requires a valid JWT token and the `usuario` role. Users who already have the `emprendedor` or `administrador` role cannot call this endpoint.</Info>
+
+## Endpoint
+
+```
+PUT /users/solicitar-vendedor
+```
+
+## Request headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication. Format: `Bearer <token>`
+</ParamField>
+
+## Request body
+
+This endpoint does not require a request body.
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Confirmation message indicating the role change was processed.
+</ResponseField>
+
+<ResponseField name="rol" type="string">
+  The user's new role after the upgrade. Returns `emprendedor`.
+</ResponseField>
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request PUT \
+  --url https://api.example.com/users/solicitar-vendedor \
+  --header 'Authorization: Bearer <token>'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Rol actualizado a emprendedor exitosamente.",
+  "rol": "emprendedor"
+}
+```
+
+```json 401
+{
+  "message": "Token no proporcionado o inválido."
+}
+```
+
+```json 403
+{
+  "message": "Acceso denegado. Rol requerido: usuario."
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid JWT token. |
+| `403`  | Authenticated user does not have the `usuario` role (already an entrepreneur or admin). |
+| `500`  | Internal server error. |

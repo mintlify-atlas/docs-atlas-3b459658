@@ -1,0 +1,136 @@
+---
+title: "Image uploads"
+description: "Product images are uploaded as multipart/form-data and stored automatically in Cloudinary via the multer-storage-cloudinary adapter."
+---
+
+Sena Shopping uses [Cloudinary](https://cloudinary.com) for cloud image storage. When you send a request with an image file, multer parses the multipart body and the `CloudinaryStorage` adapter streams the file directly to Cloudinary — no local disk storage is involved.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant A as API (multer)
+    participant CL as Cloudinary
+    C->>A: POST /api/entrepreneurs/products<br/>multipart/form-data (image field)
+    A->>CL: Stream file to senashopping/ folder
+    CL-->>A: Secure URL + public_id
+    A-->>C: 201 Created { product, imageUrl }
+```
+
+## Accepted formats
+
+The upload middleware restricts uploads to the following formats:
+
+| Format | MIME type |
+|---|---|
+| `jpg` / `jpeg` | `image/jpeg` |
+| `png` | `image/png` |
+| `webp` | `image/webp` |
+
+Files in any other format are rejected by the storage adapter before reaching your route handler.
+
+## Field name
+
+The image field must be named **`image`** in your multipart form. The middleware is configured as `upload.single("image")`, so it expects exactly one file under that key.
+
+<Warning>
+  Using any field name other than `image` means multer will not find the file and the image will not be uploaded.
+</Warning>
+
+## Cloudinary folder
+
+All uploaded images are stored in the `senashopping` folder in your Cloudinary account. You can browse, manage, and delete them from the [Cloudinary Media Library](https://cloudinary.com/console/media_library).
+
+## Uploading a product image
+
+The following example creates a new product with an image. This endpoint requires an `emprendedor` token.
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url http://localhost:3000/api/entrepreneurs/products \
+  --header 'Authorization: Bearer <emprendedor_token>' \
+  --form 'nombre=Mochila Artesanal' \
+  --form 'descripcion=Mochila tejida a mano en lana natural' \
+  --form 'precio=85000' \
+  --form 'categoria_id=3' \
+  --form 'image=@/path/to/mochila.jpg'
+```
+
+```javascript JavaScript (fetch)
+const form = new FormData();
+form.append("nombre", "Mochila Artesanal");
+form.append("descripcion", "Mochila tejida a mano en lana natural");
+form.append("precio", "85000");
+form.append("categoria_id", "3");
+form.append("image", fileInput.files[0]); // File from <input type="file">
+
+const response = await fetch("http://localhost:3000/api/entrepreneurs/products", {
+  method: "POST",
+  headers: {
+    Authorization: `Bearer ${token}`,
+  },
+  body: form,
+});
+
+const data = await response.json();
+console.log(data.imageUrl); // Cloudinary secure URL
+```
+
+</CodeGroup>
+
+```json Response
+{
+  "message": "Producto creado correctamente",
+  "product": {
+    "id": 12,
+    "nombre": "Mochila Artesanal",
+    "descripcion": "Mochila tejida a mano en lana natural",
+    "precio": 85000,
+    "categoria_id": 3,
+    "imagen_url": "https://res.cloudinary.com/your_cloud/image/upload/v1710000000/senashopping/abc123.jpg"
+  }
+}
+```
+
+## Updating a product image
+
+To replace an existing product's image, send a `PUT` request to the entrepreneur update endpoint with the same `image` field:
+
+```bash
+curl --request PUT \
+  --url http://localhost:3000/api/entrepreneurs/products/12 \
+  --header 'Authorization: Bearer <emprendedor_token>' \
+  --form 'nombre=Mochila Artesanal Edición Especial' \
+  --form 'precio=95000' \
+  --form 'image=@/path/to/updated-mochila.png'
+```
+
+<Tip>
+  Cloudinary stores each upload as a new asset. If you replace images frequently, consider cleaning up unused assets from your Cloudinary Media Library to stay within your plan's storage limits.
+</Tip>
+
+## Configuration reference
+
+The upload middleware is defined in `src/middleware/upload.middleware.js`:
+
+```js upload.middleware.js
+const cloudinary = require("../config/cloudinary");
+const { CloudinaryStorage } = require("multer-storage-cloudinary");
+const multer = require("multer");
+
+const storage = new CloudinaryStorage({
+  cloudinary,
+  params: {
+    folder: "senashopping",
+    allowed_formats: ["jpg", "jpeg", "png", "webp"],
+  },
+});
+
+const upload = multer({ storage });
+module.exports = upload;
+```
+
+The `cloudinary` instance is configured with your `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, and `CLOUDINARY_API_SECRET` environment variables. See [Environment Setup](/guides/environment-setup) for details.

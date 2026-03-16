@@ -1,0 +1,82 @@
+---
+title: 'Platform statistics'
+description: 'Retrieve aggregate platform statistics. Requires the administrador role.'
+---
+
+Returns high-level statistics about the platform, including totals for users, products, reviews, and entrepreneurs, as well as a count of currently active users.
+
+<Warning>
+  This endpoint is restricted to users with the `administrador` role. Requests from any other role are rejected with `403 Forbidden`.
+</Warning>
+
+## Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for a user with the `administrador` role. Format: `Bearer <jwt_token>`
+</ParamField>
+
+## Response
+
+<ResponseField name="total_users" type="integer" required>
+  Total number of registered users on the platform.
+</ResponseField>
+
+<ResponseField name="total_products" type="integer" required>
+  Total number of products listed on the platform.
+</ResponseField>
+
+<ResponseField name="total_reviews" type="integer" required>
+  Total number of reviews submitted across all products.
+</ResponseField>
+
+<ResponseField name="total_entrepreneurs" type="integer" required>
+  Total number of users with the `emprendedor` role.
+</ResponseField>
+
+<ResponseField name="active_users" type="integer" required>
+  Number of users who have been active recently.
+</ResponseField>
+
+## Error codes
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Missing or invalid JWT token. |
+| `403`  | Authenticated user does not have the `administrador` role. |
+| `500`  | Internal server error. |
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url "https://api.example.com/api/admin/stats" \
+  --header "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "total_users": 1240,
+  "total_products": 387,
+  "total_reviews": 2105,
+  "total_entrepreneurs": 94,
+  "active_users": 312
+}
+```
+
+```json 401
+{
+  "message": "No token provided."
+}
+```
+
+```json 403
+{
+  "message": "Access denied. Required role: administrador."
+}
+```
+
+</ResponseExample>

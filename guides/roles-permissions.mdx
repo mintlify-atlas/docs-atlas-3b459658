@@ -1,0 +1,105 @@
+---
+title: "Roles & permissions"
+description: "Sena Shopping has three user roles — usuario, emprendedor, and administrador — each with distinct capabilities."
+---
+
+Every user account has a `rol` field that controls which endpoints they can access. The role is embedded in the JWT token and enforced server-side by the `verificarRol` middleware.
+
+## The three roles
+
+<Columns cols={3}>
+  <Card title="usuario" icon="user">
+    The default role assigned to every new account. Can browse the catalog, manage favorites, write reviews, and update their own profile.
+  </Card>
+  <Card title="emprendedor" icon="store">
+    Granted to sellers after an admin approves their request. Inherits all `usuario` capabilities and gains full control over their own products.
+  </Card>
+  <Card title="administrador" icon="shield">
+    Platform administrators. Manage users, moderate content, view platform statistics, and approve or reject seller requests.
+  </Card>
+</Columns>
+
+## Permissions matrix
+
+| Action | usuario | emprendedor | administrador |
+|---|:---:|:---:|:---:|
+| Register / log in | ✓ | ✓ | ✓ |
+| View product catalog | ✓ | ✓ | ✓ |
+| View product details | ✓ | ✓ | ✓ |
+| Add / remove favorites | ✓ | ✓ | ✓ |
+| Add / edit / delete own reviews | ✓ | ✓ | ✓ |
+| Update own profile | ✓ | ✓ | ✓ |
+| Change own password | ✓ | ✓ | ✓ |
+| Deactivate own account | ✓ | ✓ | ✓ |
+| Request seller status | ✓ | — | — |
+| Create products | — | ✓ | — |
+| Edit own products | — | ✓ | — |
+| Delete own products | — | ✓ | — |
+| View all products (admin panel) | — | — | ✓ |
+| Delete any product | — | — | ✓ |
+| Delete any review | — | — | ✓ |
+| View all users | — | — | ✓ |
+| Update user status / role | — | — | ✓ |
+| View platform statistics | — | — | ✓ |
+
+## Requesting seller status
+
+A `usuario` can request to become an `emprendedor` by calling the seller request endpoint. This flags the account for admin review.
+
+```bash
+curl --request PUT \
+  --url http://localhost:3000/api/users/solicitar-vendedor \
+  --header 'Authorization: Bearer <your_token>'
+```
+
+```json Response
+{
+  "message": "Solicitud de vendedor enviada correctamente"
+}
+```
+
+<Note>
+  This endpoint requires a valid `usuario` token. An account already holding the `emprendedor` or `administrador` role does not need to submit this request.
+</Note>
+
+## Admin: managing user statuses
+
+Administrators can view all users and update their roles or account status through the users and admin endpoints.
+
+### List all users
+
+```bash
+curl --request GET \
+  --url http://localhost:3000/api/users \
+  --header 'Authorization: Bearer <admin_token>'
+```
+
+### Update a user's status or role
+
+```bash
+curl --request PUT \
+  --url http://localhost:3000/api/users/42/status \
+  --header 'Authorization: Bearer <admin_token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "rol": "emprendedor",
+    "estado": "activo"
+  }'
+```
+
+Common `estado` values are `activo` (active) and `inactivo` (deactivated).
+
+<Warning>
+  Only accounts with the `administrador` role can call admin-scoped endpoints. Sending a `usuario` or `emprendedor` token returns `403 Forbidden`.
+</Warning>
+
+## How the role guard works
+
+The `verificarRol` middleware wraps any route that requires a specific role. After `verifyToken` attaches the decoded JWT payload to `req.user`, `verificarRol` compares `req.user.rol` to the required role:
+
+```js
+// Example route definition
+router.post("/products", verifyToken, verificarRol("emprendedor"), createProduct);
+```
+
+If the roles do not match, the request is rejected immediately with `403 Acceso denegado` before the route handler runs.

@@ -1,80 +1,139 @@
 ---
 title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+description: "Get the Sena Shopping Backend running locally in under 5 minutes"
 ---
 
-## Get started in three steps
+This guide walks you through cloning, configuring, and starting the API on your local machine.
 
-Get your documentation site running locally and make your first customization.
+## Prerequisites
 
-### Step 1: Set up your local environment
+- Node.js 18 or later
+- MySQL 8 database (local or remote)
+- A [Cloudinary](https://cloudinary.com) account (free tier works)
+- A [Resend](https://resend.com) account for email delivery (free tier works)
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+## Setup
 
-### Step 2: Deploy your changes
+<Steps>
+  <Step title="Clone the repository">
+    ```bash
+    git clone https://github.com/djpalacio/SENAshoppingBackend.git
+    cd SENAshoppingBackend
+    ```
+  </Step>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+  <Step title="Install dependencies">
+    <CodeGroup>
+    ```bash npm
+    npm install
+    ```
+    ```bash yarn
+    yarn install
+    ```
+    </CodeGroup>
+  </Step>
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+  <Step title="Configure environment variables">
+    Create a `.env` file in the project root:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+    ```bash .env
+    # MySQL
+    DB_HOST=localhost
+    DB_USER=root
+    DB_PASSWORD=your_password
+    DB_NAME=senashopping
+    DB_PORT=3306
 
-### Step 3: Go live
+    # JWT
+    JWT_SECRET=your_super_secret_key_here
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+    # Cloudinary
+    CLOUDINARY_CLOUD_NAME=your_cloud_name
+    CLOUDINARY_API_KEY=your_api_key
+    CLOUDINARY_API_SECRET=your_api_secret
+
+    # Resend (email)
+    RESEND_API_KEY=re_your_api_key
+    ```
+
+    <Tip>
+      Generate a strong JWT_SECRET with: `node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"`
+    </Tip>
+  </Step>
+
+  <Step title="Set up the database">
+    Create the database and run your schema migrations:
+
+    ```sql
+    CREATE DATABASE senashopping CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    ```
+
+    <Note>
+      The repository uses raw SQL queries via `mysql2`. Make sure your tables are created before starting the server. Refer to the [environment setup guide](/guides/environment-setup) for full schema details.
+    </Note>
+  </Step>
+
+  <Step title="Start the development server">
+    ```bash
+    npm run dev
+    ```
+
+    You should see:
+    ```
+    ✅ Base de datos conectada correctamente
+    Servidor corriendo en http://localhost:3000
+    ```
+  </Step>
+
+  <Step title="Register your first user">
+    ```bash
+    curl -X POST http://localhost:3000/api/auth/register \
+      -H "Content-Type: application/json" \
+      -d '{
+        "nombre": "Test User",
+        "email": "user@example.com",
+        "password": "securepassword123"
+      }'
+    ```
+
+    **Response:**
+    ```json
+    {
+      "message": "Usuario registrado",
+      "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+      "user": {
+        "id": 1,
+        "nombre": "Test User",
+        "email": "user@example.com",
+        "rol": "usuario"
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Make your first authenticated request">
+    Use the token from the register response to fetch your profile:
+
+    ```bash
+    curl http://localhost:3000/api/users/perfil \
+      -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    ```
+  </Step>
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Authentication" icon="lock" href="/authentication">
+    Understand JWT tokens, roles, and the password reset flow
+  </Card>
+  <Card title="Roles & Permissions" icon="shield" href="/guides/roles-permissions">
+    Learn what each user role can access
+  </Card>
+  <Card title="API Reference" icon="code" href="/api-reference/auth/register">
+    Browse all endpoints with full request/response schemas
+  </Card>
+  <Card title="Image Uploads" icon="image" href="/guides/image-uploads">
+    Learn how to upload product images via Cloudinary
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

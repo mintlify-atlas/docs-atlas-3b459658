@@ -1,0 +1,84 @@
+---
+title: 'Get profile'
+description: "Returns the authenticated user's profile information."
+---
+
+<Info>Requires a valid JWT token. Any logged-in user can access their own profile.</Info>
+
+## Endpoint
+
+```
+GET /users/perfil
+```
+
+## Request headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication. Format: `Bearer <token>`
+</ParamField>
+
+## Response fields
+
+<ResponseField name="id" type="number" required>
+  Unique user identifier.
+</ResponseField>
+
+<ResponseField name="nombre" type="string" required>
+  Full name of the user.
+</ResponseField>
+
+<ResponseField name="email" type="string" required>
+  Email address of the user.
+</ResponseField>
+
+<ResponseField name="rol" type="string" required>
+  Role assigned to the user. One of: `usuario`, `emprendedor`, `administrador`.
+</ResponseField>
+
+<ResponseField name="avatar_url" type="string">
+  URL pointing to the user's profile avatar image.
+</ResponseField>
+
+<ResponseField name="active" type="boolean" required>
+  Whether the user account is currently active.
+</ResponseField>
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url https://api.example.com/users/perfil \
+  --header 'Authorization: Bearer <token>'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "id": 42,
+  "nombre": "Ana García",
+  "email": "ana@example.com",
+  "rol": "usuario",
+  "avatar_url": "https://storage.example.com/avatars/ana.jpg",
+  "active": true
+}
+```
+
+```json 401
+{
+  "message": "Token no proporcionado o inválido."
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid JWT token. |
+| `500`  | Internal server error. |

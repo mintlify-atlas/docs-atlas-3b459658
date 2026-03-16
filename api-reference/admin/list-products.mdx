@@ -1,0 +1,112 @@
+---
+title: 'List all products (admin)'
+description: 'Retrieve the full product catalog with entrepreneur details for admin moderation. Requires the administrador role.'
+---
+
+Returns every product on the platform along with information about the entrepreneur who created each product. This endpoint is intended for administrative review and moderation, not storefront display.
+
+<Warning>
+  This endpoint is restricted to users with the `administrador` role. Requests from any other role are rejected with `403 Forbidden`.
+</Warning>
+
+## Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for a user with the `administrador` role. Format: `Bearer <jwt_token>`
+</ParamField>
+
+## Response
+
+<ResponseField name="[]" type="object[]">
+  Array of product objects, each including nested entrepreneur information.
+  <Expandable title="Product object properties" defaultOpen={true}>
+    <ResponseField name="id" type="integer" required>
+      Unique product identifier.
+    </ResponseField>
+    <ResponseField name="nombre" type="string" required>
+      Product name.
+    </ResponseField>
+    <ResponseField name="descripcion" type="string" required>
+      Product description.
+    </ResponseField>
+    <ResponseField name="precio" type="number" required>
+      Product price.
+    </ResponseField>
+    <ResponseField name="imagen_url" type="string" required>
+      Cloudinary URL of the product image.
+    </ResponseField>
+    <ResponseField name="categoria_id" type="integer" required>
+      ID of the category this product belongs to.
+    </ResponseField>
+    <ResponseField name="created_at" type="string" required>
+      ISO 8601 timestamp of when the product was created.
+    </ResponseField>
+    <ResponseField name="emprendedor" type="object" required>
+      Entrepreneur who created the product.
+      <Expandable title="Entrepreneur properties">
+        <ResponseField name="id" type="integer" required>
+          Unique entrepreneur identifier.
+        </ResponseField>
+        <ResponseField name="nombre" type="string" required>
+          Entrepreneur's display name.
+        </ResponseField>
+        <ResponseField name="email" type="string" required>
+          Entrepreneur's email address.
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Error codes
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Missing or invalid JWT token. |
+| `403`  | Authenticated user does not have the `administrador` role. |
+| `500`  | Internal server error. |
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url "https://api.example.com/api/admin/productos" \
+  --header "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[
+  {
+    "id": 101,
+    "nombre": "Artisan Coffee Blend",
+    "descripcion": "Small-batch roasted coffee from local farms.",
+    "precio": 12.99,
+    "imagen_url": "https://res.cloudinary.com/senashopping/image/upload/v1/coffee.jpg",
+    "categoria_id": 3,
+    "created_at": "2026-02-14T10:30:00.000Z",
+    "emprendedor": {
+      "id": 7,
+      "nombre": "Juan Empresario",
+      "email": "juan@example.com"
+    }
+  }
+]
+```
+
+```json 401
+{
+  "message": "No token provided."
+}
+```
+
+```json 403
+{
+  "message": "Access denied. Required role: administrador."
+}
+```
+
+</ResponseExample>

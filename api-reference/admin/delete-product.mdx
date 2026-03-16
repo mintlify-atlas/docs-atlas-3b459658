@@ -1,0 +1,79 @@
+---
+title: 'Delete product (admin)'
+description: 'Permanently delete any product from the platform. Requires the administrador role.'
+---
+
+Permanently removes the specified product from the platform. Unlike the entrepreneur-scoped delete, this endpoint allows an administrator to remove any product regardless of who created it.
+
+<Warning>
+  This endpoint is restricted to users with the `administrador` role. Requests from any other role are rejected with `403 Forbidden`.
+</Warning>
+
+<Warning>
+  This action is irreversible. Deleting a product also removes all associated data such as favorites and reviews.
+</Warning>
+
+## Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for a user with the `administrador` role. Format: `Bearer <jwt_token>`
+</ParamField>
+
+## Path parameters
+
+<ParamField path="id" type="integer" required>
+  ID of the product to delete.
+</ParamField>
+
+## Response
+
+<ResponseField name="message" type="string" required>
+  Confirmation message indicating the product was deleted successfully.
+</ResponseField>
+
+## Error codes
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Missing or invalid JWT token. |
+| `403`  | Authenticated user does not have the `administrador` role. |
+| `404`  | Product not found. |
+| `500`  | Internal server error. |
+
+<RequestExample>
+
+```bash cURL
+curl --request DELETE \
+  --url "https://api.example.com/api/admin/productos/101" \
+  --header "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Product deleted successfully."
+}
+```
+
+```json 401
+{
+  "message": "No token provided."
+}
+```
+
+```json 403
+{
+  "message": "Access denied. Required role: administrador."
+}
+```
+
+```json 404
+{
+  "message": "Product not found."
+}
+```
+
+</ResponseExample>

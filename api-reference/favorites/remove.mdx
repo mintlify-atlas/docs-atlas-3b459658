@@ -1,0 +1,68 @@
+---
+title: "Remove from favorites"
+description: "Remove a product from the authenticated user's favorites list."
+---
+
+Removes the specified product from the authenticated user's favorites. Only the user's own favorites can be removed; attempting to remove a product that is not in the user's favorites returns an error.
+
+<Note>
+  This endpoint requires authentication. Include a valid JWT in the `Authorization` header.
+</Note>
+
+## Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token. Format: `Bearer <jwt_token>`
+</ParamField>
+
+## Path parameters
+
+<ParamField path="product_id" type="integer" required>
+  ID of the product to remove from favorites.
+</ParamField>
+
+## Response
+
+<ResponseField name="message" type="string" required>
+  Confirmation message indicating the product was removed successfully.
+</ResponseField>
+
+## Error codes
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Missing or invalid JWT token. |
+| `404`  | Product not found in the user's favorites. |
+| `500`  | Internal server error. |
+
+<RequestExample>
+
+```bash cURL
+curl --request DELETE \
+  --url "https://api.example.com/api/favorites/14" \
+  --header "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Product removed from favorites."
+}
+```
+
+```json 401
+{
+  "message": "No token provided."
+}
+```
+
+```json 404
+{
+  "message": "Favorite not found."
+}
+```
+
+</ResponseExample>

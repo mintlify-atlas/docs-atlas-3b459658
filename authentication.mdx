@@ -1,0 +1,180 @@
+---
+title: "Authentication"
+description: "Sena Shopping uses JWT-based authentication. Learn how to register, log in, pass tokens, and reset passwords."
+---
+
+All protected endpoints require a valid JSON Web Token (JWT) in the `Authorization` header. Tokens are issued on registration and login, and they encode the user's ID and role.
+
+## How it works
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant A as API
+    C->>A: POST /api/auth/register or /api/auth/login
+    A-->>C: { token: "eyJ..." }
+    C->>A: GET /api/users/profile<br/>Authorization: Bearer eyJ...
+    A->>A: Verify token with JWT_SECRET
+    A-->>C: Protected resource
+```
+
+## Register
+
+Create a new account. The response includes a token you can use immediately.
+
+```bash
+curl --request POST \
+  --url http://localhost:3000/api/auth/register \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "nombre": "Ana Garcia",
+    "email": "ana@example.com",
+    "password": "SecurePass123"
+  }'
+```
+
+```json Response
+{
+  "message": "Usuario registrado correctamente",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MSwiZW1haWwiOiJhbmFAZXhhbXBsZS5jb20iLCJyb2wiOiJ1c3VhcmlvIn0.SIGNATURE"
+}
+```
+
+## Log in
+
+Exchange credentials for a fresh token.
+
+```bash
+curl --request POST \
+  --url http://localhost:3000/api/auth/login \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "email": "ana@example.com",
+    "password": "SecurePass123"
+  }'
+```
+
+```json Response
+{
+  "message": "Login exitoso",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}
+```
+
+## Passing the token
+
+Include the token in the `Authorization` header of every request to a protected endpoint:
+
+```bash
+curl --request GET \
+  --url http://localhost:3000/api/users/profile \
+  --header 'Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+```
+
+<Warning>
+  Omitting the `Authorization` header — or sending a malformed or expired token — returns `401 Unauthorized`.
+
+  ```json
+  { "message": "No autorizado, token requerido" }
+  ```
+</Warning>
+
+## Token structure
+
+The token is a standard JWT with three base64url-encoded segments: header, payload, and signature.
+
+Decoding the payload reveals the user identity and role stored server-side:
+
+```json Decoded payload
+{
+  "id": 1,
+  "email": "ana@example.com",
+  "rol": "usuario",
+  "iat": 1710000000,
+  "exp": 1710086400
+}
+```
+
+| Field | Description |
+|---|---|
+| `id` | Numeric user ID from the database |
+| `email` | User's email address |
+| `rol` | Role: `usuario`, `emprendedor`, or `administrador` |
+| `iat` | Issued-at timestamp (Unix epoch) |
+| `exp` | Expiration timestamp (Unix epoch) |
+
+The API middleware extracts and attaches the decoded payload to `req.user` on every authenticated request, so route handlers and role guards can read `req.user.id` and `req.user.rol` directly.
+
+<Tip>
+  You can inspect a token's contents at [jwt.io](https://jwt.io) during development. Never expose your `JWT_SECRET` — anyone who has it can forge tokens.
+</Tip>
+
+## Role-based access
+
+After token verification, a role guard checks `req.user.rol` against the required role for the route. Accessing a route with an insufficient role returns `403 Forbidden`:
+
+```json
+{ "message": "Acceso denegado" }
+```
+
+See [Roles & Permissions](/guides/roles-permissions) for the full breakdown of what each role can access.
+
+## Forgot password flow
+
+If a user loses access to their account, use the two-step password reset flow:
+
+<Steps>
+  <Step title="Request a reset link">
+    Submit the user's email address. If it exists in the database, the API sends a reset email via Resend.
+
+    ```bash
+    curl --request POST \
+      --url http://localhost:3000/api/auth/forgot-password \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "email": "ana@example.com"
+      }'
+    ```
+
+    ```json Response
+    {
+      "message": "Correo de recuperación enviado"
+    }
+    ```
+
+    <Note>
+      The API returns the same success message whether or not the email exists, to prevent user enumeration.
+    </Note>
+  </Step>
+
+  <Step title="Reset the password">
+    Use the token from the email link to set a new password.
+
+    ```bash
+    curl --request POST \
+      --url http://localhost:3000/api/auth/reset-password \
+      --header 'Content-Type: application/json' \
+      --data '{
+        "token": "reset_token_from_email",
+        "newPassword": "NewSecurePass456"
+      }'
+    ```
+
+    ```json Response
+    {
+      "message": "Contraseña actualizada correctamente"
+    }
+    ```
+
+    Once reset, log in with the new password to obtain a fresh JWT.
+  </Step>
+</Steps>
+
+## Error reference
+
+| Status | Message | Cause |
+|---|---|---|
+| `401` | `No autorizado, token requerido` | `Authorization` header is missing |
+| `401` | `Token inválido` | Token is malformed or the `Bearer` prefix is missing |
+| `401` | `Token inválido o expirado` | Signature check failed or token has expired |
+| `403` | `Acceso denegado` | Token is valid but the user's role is insufficient |

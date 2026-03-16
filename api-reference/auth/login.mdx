@@ -1,0 +1,85 @@
+---
+title: 'Login'
+description: 'Authenticate with your email and password to receive a JWT token.'
+---
+
+<Note>This is a public endpoint. No authentication token is required.</Note>
+
+`POST /api/auth/login`
+
+## Request body
+
+<ParamField body="email" type="string" required>
+  The email address associated with your account.
+</ParamField>
+
+<ParamField body="password" type="string" required>
+  Your account password. Compared against the stored bcrypt hash.
+</ParamField>
+
+## Response
+
+**200 OK**
+
+<ResponseField name="message" type="string" required>
+  Confirmation message. Value: `"Login exitoso"`.
+</ResponseField>
+
+<ResponseField name="token" type="string" required>
+  Signed JWT token. Include this in the `Authorization` header as `Bearer <token>` for all authenticated requests.
+</ResponseField>
+
+<ResponseField name="user" type="object" required>
+  The authenticated user's details.
+  <Expandable title="properties">
+    <ResponseField name="id" type="number" required>
+      Unique identifier for the user.
+    </ResponseField>
+    <ResponseField name="nombre" type="string" required>
+      The user's full name.
+    </ResponseField>
+    <ResponseField name="email" type="string" required>
+      The user's email address.
+    </ResponseField>
+    <ResponseField name="rol" type="string" required>
+      The user's role (e.g., `"usuario"`, `"admin"`).
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Error responses
+
+| Status | Description |
+|--------|-------------|
+| `400`  | One or more required fields (`email`, `password`) are missing from the request body. |
+| `401`  | The email address does not exist or the password is incorrect. |
+| `500`  | An unexpected server error occurred. |
+
+## Example
+
+<CodeGroup>
+
+```bash cURL
+curl --request POST \
+  --url https://your-api.com/api/auth/login \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "email": "ana@example.com",
+    "password": "securepassword123"
+  }'
+```
+
+```json Response
+{
+  "message": "Login exitoso",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 42,
+    "nombre": "Ana García",
+    "email": "ana@example.com",
+    "rol": "usuario"
+  }
+}
+```
+
+</CodeGroup>

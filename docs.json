@@ -1,122 +1,80 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "Sena Shopping",
+  "theme": "sequoia",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#09a6dd",
+    "light": "#0e1544",
+    "dark": "#c6b3e6"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/b31150ec-b014-4d23-9605-726951d1f4e9.jpg",
+  "logo": {
+    "light": "https://media.brand.dev/7bb8c206-d9c4-4558-b6af-19ef4b1879d6.png",
+    "dark": "https://media.brand.dev/7bb8c206-d9c4-4558-b6af-19ef4b1879d6.png"
+  },
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/djpalacio/SENAshoppingBackend"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/djpalacio/SENAshoppingBackend"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
-            "pages": [
-              "index",
-              "quickstart",
-              "development"
-            ]
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "authentication"]
           },
           {
-            "group": "Customization",
-            "pages": [
-              "essentials/settings",
-              "essentials/navigation"
-            ]
-          },
-          {
-            "group": "Writing content",
-            "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
-            ]
-          },
-          {
-            "group": "AI tools",
-            "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
-            ]
+            "group": "Guides",
+            "pages": ["guides/roles-permissions", "guides/image-uploads", "guides/environment-setup"]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "API Reference",
         "groups": [
           {
-            "group": "API documentation",
-            "pages": [
-              "api-reference/introduction"
-            ]
+            "group": "Auth",
+            "pages": ["api-reference/auth/register", "api-reference/auth/login", "api-reference/auth/forgot-password", "api-reference/auth/reset-password"]
           },
           {
-            "group": "Endpoint examples",
-            "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
-            ]
+            "group": "Products",
+            "pages": ["api-reference/products/list", "api-reference/products/get", "api-reference/products/latest", "api-reference/products/suggestions", "api-reference/products/create"]
+          },
+          {
+            "group": "Categories",
+            "pages": ["api-reference/categories/list"]
+          },
+          {
+            "group": "Entrepreneurs",
+            "pages": ["api-reference/entrepreneurs/list", "api-reference/entrepreneurs/my-products", "api-reference/entrepreneurs/update-product", "api-reference/entrepreneurs/delete-product"]
+          },
+          {
+            "group": "Users",
+            "pages": ["api-reference/users/profile", "api-reference/users/update-profile", "api-reference/users/change-password", "api-reference/users/request-seller", "api-reference/users/deactivate", "api-reference/users/list", "api-reference/users/update-status"]
+          },
+          {
+            "group": "Favorites",
+            "pages": ["api-reference/favorites/list", "api-reference/favorites/add", "api-reference/favorites/remove"]
+          },
+          {
+            "group": "Reviews",
+            "pages": ["api-reference/reviews/list", "api-reference/reviews/add", "api-reference/reviews/update", "api-reference/reviews/delete"]
+          },
+          {
+            "group": "Admin",
+            "pages": ["api-reference/admin/stats", "api-reference/admin/list-products", "api-reference/admin/delete-product", "api-reference/admin/delete-review"]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }

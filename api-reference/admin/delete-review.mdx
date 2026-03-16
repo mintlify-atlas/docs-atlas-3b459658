@@ -1,0 +1,79 @@
+---
+title: 'Delete review (admin)'
+description: 'Permanently delete any review from the platform. Requires the administrador role.'
+---
+
+Permanently removes the specified review from the platform. Unlike the user-scoped delete, this endpoint allows an administrator to remove any review regardless of who submitted it.
+
+<Warning>
+  This endpoint is restricted to users with the `administrador` role. Requests from any other role are rejected with `403 Forbidden`.
+</Warning>
+
+<Warning>
+  This action is irreversible. Once a review is deleted it cannot be recovered.
+</Warning>
+
+## Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for a user with the `administrador` role. Format: `Bearer <jwt_token>`
+</ParamField>
+
+## Path parameters
+
+<ParamField path="id" type="integer" required>
+  ID of the review to delete.
+</ParamField>
+
+## Response
+
+<ResponseField name="message" type="string" required>
+  Confirmation message indicating the review was deleted successfully.
+</ResponseField>
+
+## Error codes
+
+| Status | Description |
+| ------ | ----------- |
+| `401`  | Missing or invalid JWT token. |
+| `403`  | Authenticated user does not have the `administrador` role. |
+| `404`  | Review not found. |
+| `500`  | Internal server error. |
+
+<RequestExample>
+
+```bash cURL
+curl --request DELETE \
+  --url "https://api.example.com/api/admin/reviews/3" \
+  --header "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Review deleted successfully."
+}
+```
+
+```json 401
+{
+  "message": "No token provided."
+}
+```
+
+```json 403
+{
+  "message": "Access denied. Required role: administrador."
+}
+```
+
+```json 404
+{
+  "message": "Review not found."
+}
+```
+
+</ResponseExample>

@@ -1,0 +1,163 @@
+---
+title: "Environment setup"
+description: "All environment variables required to run the Sena Shopping Backend, with descriptions and instructions for obtaining each credential."
+---
+
+The API reads all sensitive configuration from a `.env` file in the project root. Copy the template below, fill in your values, and the server will pick them up automatically via `dotenv`.
+
+## Sample `.env` file
+
+```bash .env
+# ─── MySQL ─────────────────────────────────────────────────────────────────
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_database_password
+DB_NAME=senashopping
+DB_PORT=3306
+
+# ─── JWT ───────────────────────────────────────────────────────────────────
+JWT_SECRET=replace_with_a_long_random_string
+
+# ─── Cloudinary ────────────────────────────────────────────────────────────
+CLOUDINARY_CLOUD_NAME=your_cloud_name
+CLOUDINARY_API_KEY=123456789012345
+CLOUDINARY_API_SECRET=your_api_secret
+
+# ─── Resend (email) ────────────────────────────────────────────────────────
+RESEND_API_KEY=re_your_resend_api_key
+```
+
+<Warning>
+  Never commit your `.env` file to version control. Add it to `.gitignore` to prevent accidental exposure of credentials.
+</Warning>
+
+## Variable reference
+
+### MySQL
+
+The database connection pool (`config/db.js`) reads these five variables to connect to your MySQL instance.
+
+<AccordionGroup>
+  <Accordion title="DB_HOST">
+    The hostname or IP address of your MySQL server.
+
+    - Local development: `localhost`
+    - Docker: the service name defined in `docker-compose.yml` (e.g., `mysql` or `db`)
+    - Remote: your managed database hostname (e.g., `db.example.com`)
+  </Accordion>
+
+  <Accordion title="DB_USER">
+    The MySQL user the API connects as. For local development, `root` is common. For production, create a dedicated user with only the permissions the app needs.
+
+    ```sql
+    CREATE USER 'senashopping'@'localhost' IDENTIFIED BY 'strong_password';
+    GRANT SELECT, INSERT, UPDATE, DELETE ON senashopping.* TO 'senashopping'@'localhost';
+    FLUSH PRIVILEGES;
+    ```
+  </Accordion>
+
+  <Accordion title="DB_PASSWORD">
+    The password for the MySQL user above.
+  </Accordion>
+
+  <Accordion title="DB_NAME">
+    The name of the MySQL database. Create it before starting the server:
+
+    ```sql
+    CREATE DATABASE senashopping CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+    ```
+  </Accordion>
+
+  <Accordion title="DB_PORT">
+    The port MySQL listens on. The default is `3306`. Only change this if your installation uses a non-standard port.
+  </Accordion>
+</AccordionGroup>
+
+### JWT
+
+<AccordionGroup>
+  <Accordion title="JWT_SECRET">
+    A secret string used to sign and verify JSON Web Tokens. Anyone who has this value can forge valid tokens, so treat it like a password.
+
+    Generate a secure secret with Node.js:
+
+    ```bash
+    node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
+    ```
+
+    Or with OpenSSL:
+
+    ```bash
+    openssl rand -hex 64
+    ```
+
+    Use a value of at least 32 characters. In production, use 64 or more.
+  </Accordion>
+</AccordionGroup>
+
+### Cloudinary
+
+Cloudinary stores all product images. Retrieve these credentials from the [Cloudinary Console](https://cloudinary.com/console) under **Dashboard**.
+
+<AccordionGroup>
+  <Accordion title="CLOUDINARY_CLOUD_NAME">
+    Your unique Cloudinary cloud identifier, visible at the top of the Cloudinary Dashboard (e.g., `dxyz1abc2`).
+  </Accordion>
+
+  <Accordion title="CLOUDINARY_API_KEY">
+    A numeric key used to authenticate API requests. Found on the Cloudinary Dashboard alongside the cloud name.
+  </Accordion>
+
+  <Accordion title="CLOUDINARY_API_SECRET">
+    The secret paired with your API key. Treat this like a password — it grants full programmatic access to your Cloudinary account.
+
+    <Warning>
+      Rotate your `CLOUDINARY_API_SECRET` immediately if it is ever exposed in version control or logs.
+    </Warning>
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+  If you don't have a Cloudinary account, sign up at [cloudinary.com](https://cloudinary.com) — the free tier includes 25 GB of storage and 25 GB of monthly bandwidth, which is sufficient for development and small deployments.
+</Tip>
+
+### Resend
+
+The forgot-password flow sends emails through [Resend](https://resend.com).
+
+<AccordionGroup>
+  <Accordion title="RESEND_API_KEY">
+    An API key from your Resend account. Obtain one at [resend.com/api-keys](https://resend.com/api-keys) after creating a free account.
+
+    Keys start with `re_`. The free tier allows up to 3,000 emails per month.
+
+    <Note>
+      You must verify a sending domain in your Resend account before the API can deliver password reset emails in production.
+    </Note>
+  </Accordion>
+</AccordionGroup>
+
+## Security checklist
+
+<Steps>
+  <Step title="Add .env to .gitignore">
+    Ensure `.env` is listed in your `.gitignore` file so it is never committed:
+
+    ```bash .gitignore
+    .env
+    .env.*
+    ```
+  </Step>
+
+  <Step title="Use strong secrets">
+    Generate `JWT_SECRET` with at least 64 random hex characters. Never reuse secrets across environments.
+  </Step>
+
+  <Step title="Restrict database permissions">
+    In production, the database user should have only `SELECT`, `INSERT`, `UPDATE`, and `DELETE` on the `senashopping` database — not `GRANT`, `DROP`, or `CREATE`.
+  </Step>
+
+  <Step title="Rotate credentials on exposure">
+    If any credential is accidentally committed or leaked, rotate it immediately: change the MySQL password, regenerate the Cloudinary API key, generate a new JWT secret, and revoke the Resend API key.
+  </Step>
+</Steps>

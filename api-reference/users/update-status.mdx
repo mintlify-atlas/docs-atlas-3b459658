@@ -1,0 +1,115 @@
+---
+title: 'Update user status'
+description: "Updates a user's active status. Restricted to administrators."
+---
+
+<Info>Requires a valid JWT token and the `administrador` role.</Info>
+
+## Endpoint
+
+```
+PUT /users/:id/status
+```
+
+## Request headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication. Format: `Bearer <token>`
+</ParamField>
+
+<ParamField header="Content-Type" type="string" required>
+  Must be `application/json`.
+</ParamField>
+
+## Path parameters
+
+<ParamField path="id" type="number" required>
+  The ID of the user whose status will be updated.
+</ParamField>
+
+## Request body
+
+<ParamField body="active" type="boolean" required>
+  The new active status for the user. Set to `true` to activate the account or `false` to deactivate it.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Confirmation message indicating the status was updated.
+</ResponseField>
+
+<ResponseField name="user" type="object">
+  The updated user data.
+  <Expandable title="properties">
+    <ResponseField name="id" type="number">
+      User identifier.
+    </ResponseField>
+    <ResponseField name="nombre" type="string">
+      Full name of the user.
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      Email address of the user.
+    </ResponseField>
+    <ResponseField name="active" type="boolean">
+      Updated active status.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request PUT \
+  --url https://api.example.com/users/42/status \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{"active": false}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Estado del usuario actualizado exitosamente.",
+  "user": {
+    "id": 42,
+    "nombre": "Ana García",
+    "email": "ana@example.com",
+    "active": false
+  }
+}
+```
+
+```json 401
+{
+  "message": "Token no proporcionado o inválido."
+}
+```
+
+```json 403
+{
+  "message": "Acceso denegado. Rol requerido: administrador."
+}
+```
+
+```json 404
+{
+  "message": "Usuario no encontrado."
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid JWT token. |
+| `403`  | Authenticated user does not have the `administrador` role. |
+| `404`  | No user found with the given ID. |
+| `500`  | Internal server error. |

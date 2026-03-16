@@ -1,0 +1,92 @@
+---
+title: 'Latest products'
+description: 'Retrieve the 10 most recently created products, ordered by creation date descending.'
+---
+
+Returns up to 10 products sorted by `created_at` in descending order. Use this endpoint to populate a "new arrivals" section or a homepage product feed.
+
+<Note>This endpoint is public and does not require authentication.</Note>
+
+<Warning>
+  This endpoint returns a fixed maximum of 10 products. It does not support pagination or filtering. For paginated or filtered results, use [List products](/api-reference/products/list).
+</Warning>
+
+## Parameters
+
+This endpoint accepts no query or path parameters.
+
+## Response
+
+<ResponseField name="[]" type="object[]">
+  Array of up to 10 product objects ordered by `created_at` descending.
+  <Expandable title="Product object properties" defaultOpen={true}>
+    <ResponseField name="id" type="integer" required>
+      Unique product identifier.
+    </ResponseField>
+    <ResponseField name="nombre" type="string" required>
+      Product name.
+    </ResponseField>
+    <ResponseField name="descripcion" type="string" required>
+      Product description.
+    </ResponseField>
+    <ResponseField name="precio" type="number" required>
+      Product price.
+    </ResponseField>
+    <ResponseField name="imagen_url" type="string" required>
+      URL of the product image hosted on Cloudinary.
+    </ResponseField>
+    <ResponseField name="categoria_id" type="integer" required>
+      ID of the category this product belongs to.
+    </ResponseField>
+    <ResponseField name="emprendedor_id" type="integer" required>
+      ID of the entrepreneur who created the product.
+    </ResponseField>
+    <ResponseField name="created_at" type="string" required>
+      ISO 8601 timestamp of when the product was created. Results are sorted by this field, newest first.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Error codes
+
+| Status | Description |
+| ------ | ----------- |
+| `500`  | Internal server error. |
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url "https://api.example.com/api/products/latest"
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+[
+  {
+    "id": 99,
+    "nombre": "Woven Tote Bag",
+    "descripcion": "Handwoven cotton tote, natural dyes.",
+    "precio": 18.00,
+    "imagen_url": "https://res.cloudinary.com/senashopping/image/upload/v1/tote.jpg",
+    "categoria_id": 2,
+    "emprendedor_id": 4,
+    "created_at": "2026-03-15T09:00:00.000Z"
+  },
+  {
+    "id": 98,
+    "nombre": "Beeswax Candle Set",
+    "descripcion": "Set of 4 beeswax pillar candles, unscented.",
+    "precio": 22.00,
+    "imagen_url": "https://res.cloudinary.com/senashopping/image/upload/v1/candles.jpg",
+    "categoria_id": 6,
+    "emprendedor_id": 9,
+    "created_at": "2026-03-14T14:45:00.000Z"
+  }
+]
+```
+
+</ResponseExample>

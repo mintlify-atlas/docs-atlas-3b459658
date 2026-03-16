@@ -1,0 +1,104 @@
+---
+title: 'Update profile'
+description: "Updates the authenticated user's profile fields."
+---
+
+<Info>Requires a valid JWT token. Any logged-in user can update their own profile.</Info>
+
+## Endpoint
+
+```
+PUT /users/perfil
+```
+
+## Request headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication. Format: `Bearer <token>`
+</ParamField>
+
+<ParamField header="Content-Type" type="string" required>
+  Must be `application/json`.
+</ParamField>
+
+## Request body
+
+<Note>All body fields are optional. Include only the fields you want to update.</Note>
+
+<ParamField body="nombre" type="string">
+  Updated full name for the user.
+</ParamField>
+
+<ParamField body="avatar_url" type="string">
+  Updated URL for the user's profile avatar image.
+</ParamField>
+
+## Response fields
+
+<ResponseField name="message" type="string">
+  Confirmation message indicating the profile was updated.
+</ResponseField>
+
+<ResponseField name="user" type="object">
+  The updated user profile.
+  <Expandable title="properties">
+    <ResponseField name="id" type="number">
+      User identifier.
+    </ResponseField>
+    <ResponseField name="nombre" type="string">
+      Updated full name.
+    </ResponseField>
+    <ResponseField name="email" type="string">
+      Email address (unchanged).
+    </ResponseField>
+    <ResponseField name="avatar_url" type="string">
+      Updated avatar URL.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request PUT \
+  --url https://api.example.com/users/perfil \
+  --header 'Authorization: Bearer <token>' \
+  --header 'Content-Type: application/json' \
+  --data '{
+    "nombre": "Ana García Ruiz",
+    "avatar_url": "https://storage.example.com/avatars/ana_new.jpg"
+  }'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "message": "Perfil actualizado exitosamente.",
+  "user": {
+    "id": 42,
+    "nombre": "Ana García Ruiz",
+    "email": "ana@example.com",
+    "avatar_url": "https://storage.example.com/avatars/ana_new.jpg"
+  }
+}
+```
+
+```json 401
+{
+  "message": "Token no proporcionado o inválido."
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid JWT token. |
+| `500`  | Internal server error. |

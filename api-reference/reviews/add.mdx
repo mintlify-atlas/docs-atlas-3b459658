@@ -1,0 +1,111 @@
+---
+title: 'Add review'
+description: 'Submit a new review for a product. Requires authentication.'
+---
+
+Creates a new review for the specified product. Each user may only submit one review per product.
+
+<Note>
+  This endpoint requires authentication. Include a valid JWT in the `Authorization` header.
+</Note>
+
+## Authentication
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token. Format: `Bearer <jwt_token>`
+</ParamField>
+
+## Request body
+
+<ParamField body="product_id" type="integer" required>
+  ID of the product being reviewed.
+</ParamField>
+
+<ParamField body="rating" type="integer" required placeholder="1-5">
+  Numeric rating. Must be an integer between 1 and 5 inclusive.
+</ParamField>
+
+<ParamField body="comentario" type="string" required>
+  Written review comment.
+</ParamField>
+
+## Response
+
+<ResponseField name="id" type="integer" required>
+  Unique identifier of the newly created review.
+</ResponseField>
+
+<ResponseField name="user_id" type="integer" required>
+  ID of the authenticated user who submitted the review.
+</ResponseField>
+
+<ResponseField name="product_id" type="integer" required>
+  ID of the reviewed product.
+</ResponseField>
+
+<ResponseField name="rating" type="integer" required>
+  Numeric rating from 1 to 5.
+</ResponseField>
+
+<ResponseField name="comentario" type="string" required>
+  Written review comment.
+</ResponseField>
+
+<ResponseField name="created_at" type="string" required>
+  ISO 8601 timestamp of when the review was submitted.
+</ResponseField>
+
+## Error codes
+
+| Status | Description |
+| ------ | ----------- |
+| `400`  | Missing required fields or `rating` is outside the 1–5 range. |
+| `401`  | Missing or invalid JWT token. |
+| `404`  | Product not found. |
+| `409`  | The authenticated user has already submitted a review for this product. |
+| `500`  | Internal server error. |
+
+<RequestExample>
+
+```bash cURL
+curl --request POST \
+  --url "https://api.example.com/api/reviews" \
+  --header "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  --header "Content-Type: application/json" \
+  --data '{"product_id": 14, "rating": 5, "comentario": "Excellent quality and fast shipping!"}'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 201
+{
+  "id": 3,
+  "user_id": 5,
+  "product_id": 14,
+  "rating": 5,
+  "comentario": "Excellent quality and fast shipping!",
+  "created_at": "2026-03-16T12:30:00.000Z"
+}
+```
+
+```json 400
+{
+  "message": "rating must be between 1 and 5."
+}
+```
+
+```json 401
+{
+  "message": "No token provided."
+}
+```
+
+```json 409
+{
+  "message": "You have already reviewed this product."
+}
+```
+
+</ResponseExample>

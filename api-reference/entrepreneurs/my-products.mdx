@@ -1,0 +1,95 @@
+---
+title: 'Get my products'
+description: 'Returns all products owned by the authenticated entrepreneur.'
+---
+
+<Info>Requires a valid JWT token and the `emprendedor` role.</Info>
+
+## Endpoint
+
+```
+GET /entrepreneurs/mis-productos
+```
+
+## Request headers
+
+<ParamField header="Authorization" type="string" required>
+  Bearer token for authentication. Format: `Bearer <token>`
+</ParamField>
+
+## Response fields
+
+<ResponseField name="products" type="object[]">
+  Array of products belonging to the authenticated entrepreneur.
+  <Expandable title="properties">
+    <ResponseField name="id" type="number" required>
+      Unique product identifier.
+    </ResponseField>
+    <ResponseField name="nombre" type="string" required>
+      Product name.
+    </ResponseField>
+    <ResponseField name="descripcion" type="string">
+      Product description.
+    </ResponseField>
+    <ResponseField name="precio" type="number" required>
+      Product price.
+    </ResponseField>
+    <ResponseField name="categoria_id" type="number">
+      ID of the category this product belongs to.
+    </ResponseField>
+    <ResponseField name="image_url" type="string">
+      URL of the product image.
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example
+
+<RequestExample>
+
+```bash cURL
+curl --request GET \
+  --url https://api.example.com/entrepreneurs/mis-productos \
+  --header 'Authorization: Bearer <token>'
+```
+
+</RequestExample>
+
+<ResponseExample>
+
+```json 200
+{
+  "products": [
+    {
+      "id": 10,
+      "nombre": "Artesanía de barro",
+      "descripcion": "Pieza artesanal hecha a mano.",
+      "precio": 45.00,
+      "categoria_id": 3,
+      "image_url": "https://storage.example.com/products/barro.jpg"
+    }
+  ]
+}
+```
+
+```json 401
+{
+  "message": "Token no proporcionado o inválido."
+}
+```
+
+```json 403
+{
+  "message": "Acceso denegado. Rol requerido: emprendedor."
+}
+```
+
+</ResponseExample>
+
+## Errors
+
+| Status | Description |
+|--------|-------------|
+| `401`  | Missing or invalid JWT token. |
+| `403`  | Authenticated user does not have the `emprendedor` role. |
+| `500`  | Internal server error. |
