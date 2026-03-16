@@ -1,0 +1,107 @@
+{
+  "projectType": "api-service",
+  "projectName": "Sena Shopping Backend",
+  "projectDescription": "A RESTful API backend for the SENA Shopping e-commerce platform, enabling user authentication, product catalog management, entrepreneur profiles, reviews, and favorites.",
+  "theme": "sequoia",
+  "primaryColor": "#09a6dd",
+  "lightColor": "#0e1544",
+  "darkColor": "#c6b3e6",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": ["introduction", "quickstart", "authentication"]
+          },
+          {
+            "group": "Guides",
+            "pages": ["guides/roles-permissions", "guides/image-uploads", "guides/environment-setup"]
+          }
+        ]
+      },
+      {
+        "tab": "API Reference",
+        "groups": [
+          {
+            "group": "Auth",
+            "pages": ["api-reference/auth/register", "api-reference/auth/login", "api-reference/auth/forgot-password", "api-reference/auth/reset-password"]
+          },
+          {
+            "group": "Products",
+            "pages": ["api-reference/products/list", "api-reference/products/get", "api-reference/products/latest", "api-reference/products/suggestions", "api-reference/products/create"]
+          },
+          {
+            "group": "Categories",
+            "pages": ["api-reference/categories/list"]
+          },
+          {
+            "group": "Entrepreneurs",
+            "pages": ["api-reference/entrepreneurs/list", "api-reference/entrepreneurs/my-products", "api-reference/entrepreneurs/update-product", "api-reference/entrepreneurs/delete-product"]
+          },
+          {
+            "group": "Users",
+            "pages": ["api-reference/users/profile", "api-reference/users/update-profile", "api-reference/users/change-password", "api-reference/users/request-seller", "api-reference/users/deactivate", "api-reference/users/list", "api-reference/users/update-status"]
+          },
+          {
+            "group": "Favorites",
+            "pages": ["api-reference/favorites/list", "api-reference/favorites/add", "api-reference/favorites/remove"]
+          },
+          {
+            "group": "Reviews",
+            "pages": ["api-reference/reviews/list", "api-reference/reviews/add", "api-reference/reviews/update", "api-reference/reviews/delete"]
+          },
+          {
+            "group": "Admin",
+            "pages": ["api-reference/admin/stats", "api-reference/admin/list-products", "api-reference/admin/delete-product", "api-reference/admin/delete-review"]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "JWT-based authentication with role-based access control (usuario, emprendedor, administrador)",
+    "Product catalog with image upload via Cloudinary (multer integration)",
+    "Entrepreneur management: create, edit, and delete own products",
+    "Favorites system for authenticated users",
+    "Product reviews with CRUD operations",
+    "Admin dashboard with platform statistics and moderation tools",
+    "Password reset flow via email (Resend integration)",
+    "MySQL database with connection pooling (mysql2)"
+  ],
+  "publicApiSurface": [
+    "POST /api/auth/register",
+    "POST /api/auth/login",
+    "POST /api/auth/forgot-password",
+    "POST /api/auth/reset-password",
+    "GET /api/products",
+    "GET /api/products/:id",
+    "GET /api/products/latest",
+    "GET /api/products/suggestions",
+    "POST /api/products (protected: emprendedor)",
+    "GET /api/categories",
+    "GET /api/entrepreneurs",
+    "GET /api/entrepreneurs/mis-productos (protected: emprendedor)",
+    "PUT /api/entrepreneurs/:id (protected: emprendedor)",
+    "DELETE /api/entrepreneurs/:id (protected: emprendedor)",
+    "GET /api/users/perfil (protected)",
+    "PUT /api/users/perfil (protected)",
+    "PUT /api/users/cambiar-password (protected)",
+    "PUT /api/users/solicitar-vendedor (protected: usuario)",
+    "PUT /api/users/darse-de-baja (protected)",
+    "GET /api/users (protected: administrador)",
+    "PUT /api/users/:id/status (protected: administrador)",
+    "GET /api/favorites (protected)",
+    "POST /api/favorites (protected)",
+    "DELETE /api/favorites/:product_id (protected)",
+    "GET /api/reviews/:product_id",
+    "POST /api/reviews (protected)",
+    "PUT /api/reviews/:id (protected)",
+    "DELETE /api/reviews/:id (protected)",
+    "GET /api/admin/stats (protected: administrador)",
+    "GET /api/admin/productos (protected: administrador)",
+    "DELETE /api/admin/productos/:id (protected: administrador)",
+    "DELETE /api/admin/reviews/:id (protected: administrador)"
+  ]
+}
